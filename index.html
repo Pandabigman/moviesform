@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usability Evaluation — Movie Recommendation System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Fraunces:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf9f7;
+    --accent: #e85d3a;
+    --accent-light: #fff0ec;
+    --accent-dark: #c44a2b;
+    --muted: #6b6b7b;
+    --border: #e0ddd8;
+    --card: #ffffff;
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-lg: 0 4px 20px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Hero header ──────────────────────────── */
+  .hero {
+    background: var(--ink);
+    color: white;
+    padding: 3rem 1.5rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60%; left: -20%;
+    width: 140%; height: 200%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(232,93,58,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(232,93,58,0.1) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.3rem;
+    position: relative;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ── Container ────────────────────────────── */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── Intro card ───────────────────────────── */
+  .intro-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .intro-card p { font-size: 0.92rem; color: var(--muted); }
+  .intro-card p + p { margin-top: 0.6rem; }
+  .intro-card strong { color: var(--ink); font-weight: 600; }
+
+  /* ── Progress bar ─────────────────────────── */
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--paper);
+    padding: 0.6rem 0 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    text-align: right;
+  }
+
+  /* ── Section ──────────────────────────────── */
+  .section {
+    margin-bottom: 2.5rem;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.3rem;
+  }
+  .section-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .section h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .section-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    font-style: italic;
+  }
+
+  /* ── Form elements ────────────────────────── */
+  .field-group {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 0.8rem;
+    box-shadow: var(--shadow);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .field-group:focus-within {
+    border-color: var(--accent);
+    box-shadow: var(--shadow), 0 0 0 3px var(--accent-light);
+  }
+  .field-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .field-group input[type="text"],
+  .field-group select,
+  .field-group textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    transition: border-color var(--transition);
+    outline: none;
+  }
+  .field-group input:focus,
+  .field-group select:focus,
+  .field-group textarea:focus {
+    border-color: var(--accent);
+  }
+  .field-group textarea { resize: vertical; min-height: 80px; }
+  .field-group select { cursor: pointer; }
+
+  /* ── Likert grid ──────────────────────────── */
+  .likert-grid {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+    box-shadow: var(--shadow);
+  }
+  .likert-header {
+    display: grid;
+    grid-template-columns: 1fr repeat(5, 72px);
+    background: var(--ink);
+    color: white;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+  .likert-header span { padding: 0.7rem 0.2rem; }
+  .likert-header span:first-child {
+    text-align: left;
+    padding-left: 1.2rem;
+    font-size: 0.72rem;
+  }
+  .likert-row {
+    display: grid;
+    grid-template-columns: 1fr repeat(5, 72px);
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+  }
+  .likert-row:last-child { border-bottom: none; }
+  .likert-row:hover { background: rgba(232,93,58,0.03); }
+  .likert-row .statement {
+    padding: 0.8rem 1.2rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .likert-row .statement strong {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-right: 0.3rem;
+  }
+  .likert-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 0;
+  }
+  .likert-cell input[type="radio"] {
+    appearance: none;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+  }
+  .likert-cell input[type="radio"]:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .likert-cell input[type="radio"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .likert-cell input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  /* ── Mobile likert ────────────────────────── */
+  @media (max-width: 640px) {
+    .likert-header { display: none; }
+    .likert-row {
+      display: block;
+      padding: 1rem 1.2rem;
+    }
+    .likert-row .statement { padding: 0 0 0.6rem; }
+    .likert-mobile-options {
+      display: flex;
+      gap: 0.3rem;
+      justify-content: space-between;
+    }
+    .likert-mobile-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      flex: 1;
+    }
+    .likert-mobile-option span {
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+    .likert-cell { padding: 0; }
+  }
+
+  /* ── Overall rating ───────────────────────── */
+  .rating-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .rating-option {
+    flex: 1;
+    min-width: 100px;
+  }
+  .rating-option input { display: none; }
+  .rating-option label {
+    display: block;
+    text-align: center;
+    padding: 0.7rem 0.5rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    background: var(--card);
+  }
+  .rating-option label:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .rating-option input:checked + label {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+  }
+
+  /* ── Submit button ────────────────────────── */
+  .submit-wrap { text-align: center; margin-top: 2rem; }
+  .submit-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+    background: var(--accent);
+    border: none;
+    border-radius: 50px;
+    padding: 0.9rem 3rem;
+    cursor: pointer;
+    transition: all var(--transition);
+    box-shadow: 0 4px 14px rgba(232,93,58,0.3);
+  }
+  .submit-btn:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(232,93,58,0.35);
+  }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── Toast / success ──────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--ink);
+    color: white;
+    padding: 0.9rem 1.6rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 200;
+  }
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #c0392b; }
+
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,46,0.6);
+    backdrop-filter: blur(6px);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+  }
+  .success-overlay.visible { display: flex; }
+  .success-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    max-width: 400px;
+    margin: 1rem;
+    box-shadow: var(--shadow-lg);
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .success-card .check {
+    width: 64px; height: 64px;
+    background: #27ae60;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.2rem;
+    font-size: 1.8rem;
+    color: white;
+  }
+  .success-card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .success-card p { color: var(--muted); font-size: 0.9rem; }
+
+  /* ── Required asterisk ────────────────────── */
+  .req { color: var(--accent); }
+
+  /* ── Validation ───────────────────────────── */
+  .field-group.invalid { border-color: #e74c3c; }
+  .likert-grid.invalid { border-color: #e74c3c; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Movie Recommender <span>Evaluation</span></h1>
+  <p>Help us improve — your feedback shapes the future of this system.</p>
+</div>
+
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0% complete</div>
+  </div>
+
+  <div class="intro-card">
+    <p>Thank you for participating in this evaluation. This questionnaire is part of a <strong>final-year Computer Science dissertation</strong> at the University of Leicester.</p>
+    <p>It should take about <strong>10–15 minutes</strong>. There are no right or wrong answers — please respond based on your honest experience. All responses are <strong>anonymous</strong>.</p>
+    <p>Please ensure you have spent at least <strong>5–10 minutes</strong> interacting with the live system at <a href="https://movies.stillmotion.dev" target="_blank">movies.stillmotion.dev</a> or <a href="https://drina.pages.dev" target="_blank">drina.pages.dev</a> before completing this form.</p>
+  </div>
+
+  <form id="evalForm" novalidate>
+
+    <!-- ── SECTION A ──────────────────────── -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-tag">Section A</span>
+        <h2>About You</h2>
+      </div>
+      <p class="section-desc">A few quick questions to understand your background.</p>
+
+      <div class="field-group">
+        <label>Age Range <span class="req">*</span></label>
+        <select name="age_range" required>
+          <option value="">Select…</option>
+          <option>Under 18</option>
+          <option>18–24</option>
+          <option>25–34</option>
+          <option>35–44</option>
+          <option>45+</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Occupation / Field of Study</label>
+        <input type="text" name="occupation" placeholder="e.g. Student, Software Engineer">
+      </div>
+
+      <div class="field-group">
+        <label>How often do you watch movies? <span class="req">*</span></label>
+        <select name="movie_frequency" required>
+          <option value="">Select…</option>
+          <option>Daily</option>
+          <option>Several times a week</option>
+          <option>Weekly</option>
+          <option>Monthly</option>
+          <option>Rarely</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Do you currently use any recommendation platforms?</label>
+        <input type="text" name="current_platforms" placeholder="e.g. Netflix, Letterboxd, IMDb, Spotify">
+      </div>
+
+      <div class="field-group">
+        <label>How comfortable are you with technology? <span class="req">*</span></label>
+        <select name="tech_comfort" required>
+          <option value="">Select…</option>
+          <option>1 – Not comfortable at all</option>
+          <option>2 – Slightly comfortable</option>
+          <option>3 – Moderately comfortable</option>
+          <option>4 – Very comfortable</option>
+          <option>5 – Extremely comfortable</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ── SECTION B: SUS ─────────────────── -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-tag">Section B</span>
+        <h2>System Usability Scale</h2>
+      </div>
+      <p class="section-desc">Please indicate how strongly you agree or disagree with each statement.</p>
+
+      <div class="likert-grid" id="susGrid"></div>
+    </div>
+
+    <!-- ── SECTION C: Rec Quality ─────────── -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-tag">Section C</span>
+        <h2>Recommendation Quality</h2>
+      </div>
+      <p class="section-desc">How relevant and useful were the movie recommendations?</p>
+
+      <div class="likert-grid" id="recGrid"></div>
+
+      <div class="field-group" style="margin-top: 1rem;">
+        <label>Were there any recommendations that surprised you (positively or negatively)?</label>
+        <textarea name="rec_surprises" rows="3" placeholder="Describe any standout recommendations…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Did the system recommend movies you had already seen? Was this helpful or not?</label>
+        <textarea name="rec_already_seen" rows="3" placeholder="Your thoughts…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>How do these recommendations compare to platforms you currently use?</label>
+        <textarea name="rec_comparison" rows="3" placeholder="e.g. Better/worse than Netflix, Letterboxd…"></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION D: UI/UX ───────────────── -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-tag">Section D</span>
+        <h2>Interface &amp; Experience</h2>
+      </div>
+      <p class="section-desc">Your impressions of the visual design, layout, and usability.</p>
+
+      <div class="likert-grid" id="uxGrid"></div>
+
+      <div class="field-group" style="margin-top: 1rem;">
+        <label>What was your first impression when you opened the application?</label>
+        <textarea name="ux_first_impression" rows="3" placeholder="Describe your initial reaction…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Was there anything confusing or difficult to find?</label>
+        <textarea name="ux_confusing" rows="3" placeholder="Any pain points…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>What feature or aspect did you find most useful?</label>
+        <textarea name="ux_most_useful" rows="3" placeholder="Your favourite part…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>If you could change one thing about the design, what would it be?</label>
+        <textarea name="ux_change" rows="3" placeholder="Your suggestion…"></textarea>
+      </div>
+    </div>
+
+    <!-- ── SECTION E: Overall ─────────────── -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-tag">Section E</span>
+        <h2>Overall Experience</h2>
+      </div>
+      <p class="section-desc">Your final thoughts on the system as a whole.</p>
+
+      <div class="field-group">
+        <label>Overall, how would you rate your experience? <span class="req">*</span></label>
+        <div class="rating-row">
+          <div class="rating-option">
+            <input type="radio" name="overall_rating" id="r1" value="Very Poor" required>
+            <label for="r1">Very Poor</label>
+          </div>
+          <div class="rating-option">
+            <input type="radio" name="overall_rating" id="r2" value="Poor">
+            <label for="r2">Poor</label>
+          </div>
+          <div class="rating-option">
+            <input type="radio" name="overall_rating" id="r3" value="Average">
+            <label for="r3">Average</label>
+          </div>
+          <div class="rating-option">
+            <input type="radio" name="overall_rating" id="r4" value="Good">
+            <label for="r4">Good</label>
+          </div>
+          <div class="rating-option">
+            <input type="radio" name="overall_rating" id="r5" value="Excellent">
+            <label for="r5">Excellent</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>What did you like most about the system?</label>
+        <textarea name="liked_most" rows="3" placeholder="Your highlights…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>What did you like least?</label>
+        <textarea name="liked_least" rows="3" placeholder="Any frustrations…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Would you use this system again? Why or why not?</label>
+        <textarea name="use_again" rows="3" placeholder="Your thoughts…"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Any additional comments or suggestions?</label>
+        <textarea name="additional_comments" rows="4" placeholder="Anything else you'd like us to know…"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="submit-btn" id="submitBtn">Submit Evaluation</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="check">✓</div>
+    <h3>Thank you!</h3>
+    <p>Your response has been recorded. Your feedback is greatly appreciated and will help improve the system.</p>
+  </div>
+</div>
+
+<script>
+
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLkp5QmtICLFpFo4Po_W9GbqnGBuUOUaslXLSJa6XexagqTY1VFZ29YkgKeI-nsrAjVA/exec';
+
+// ── Likert data ────────────────────────────────
+const likertLabels = ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree'];
+
+const susItems = [
+  'I think that I would like to use this system frequently.',
+  'I found the system unnecessarily complex.',
+  'I thought the system was easy to use.',
+  'I think that I would need the support of a technical person to be able to use this system.',
+  'I found the various functions in this system were well integrated.',
+  'I thought there was too much inconsistency in this system.',
+  'I would imagine that most people would learn to use this system very quickly.',
+  'I found the system very cumbersome to use.',
+  'I felt very confident using the system.',
+  'I needed to learn a lot of things before I could get going with this system.',
+];
+
+const recItems = [
+  'The recommendations matched my personal movie preferences.',
+  'I discovered movies I would not have found on my own.',
+  'The system understood my taste after a few interactions.',
+  'The recommended movies were diverse enough in genre and style.',
+  'I would trust these recommendations when choosing what to watch.',
+];
+
+const uxItems = [
+  'The visual design of the interface was appealing.',
+  'Navigation within the application was intuitive.',
+  'Information was presented in a clear and readable format.',
+  'The system responded quickly to my actions.',
+  'The layout of movie information (posters, descriptions, ratings) was effective.',
+];
+
+// ── Build likert grids ─────────────────────────
+function buildLikertGrid(containerId, items, prefix) {
+  const container = document.getElementById(containerId);
+  const isMobile = window.innerWidth <= 640;
+
+  // Header (desktop only)
+  let html = `<div class="likert-header">
+    <span>Statement</span>
+    ${likertLabels.map(l => `<span>${l}</span>`).join('')}
+  </div>`;
+
+  items.forEach((item, i) => {
+    const name = `${prefix}_${i + 1}`;
+    html += `<div class="likert-row">
+      <div class="statement"><strong>${i + 1}.</strong> ${item}</div>
+      <div class="likert-mobile-options">
+        ${likertLabels.map((label, j) => `
+          <div class="likert-mobile-option">
+            <div class="likert-cell">
+              <input type="radio" name="${name}" value="${j + 1}" required>
+            </div>
+            <span>${label}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+buildLikertGrid('susGrid', susItems, 'sus');
+buildLikertGrid('recGrid', recItems, 'rec');
+buildLikertGrid('uxGrid', uxItems, 'ux');
+
+// ── Progress tracking ──────────────────────────
+function updateProgress() {
+  const form = document.getElementById('evalForm');
+  const allRequired = form.querySelectorAll('[required]');
+  let filled = 0;
+
+  allRequired.forEach(el => {
+    if (el.type === 'radio') {
+      const name = el.name;
+      if (form.querySelector(`input[name="${name}"]:checked`)) filled++;
+    } else if (el.value) {
+      filled++;
+    }
+  });
+
+  // Deduplicate radio groups
+  const radioGroups = new Set();
+  let radioTotal = 0;
+  let radioFilled = 0;
+  allRequired.forEach(el => {
+    if (el.type === 'radio' && !radioGroups.has(el.name)) {
+      radioGroups.add(el.name);
+      radioTotal++;
+      if (form.querySelector(`input[name="${el.name}"]:checked`)) radioFilled++;
+    }
+  });
+
+  const nonRadio = [...allRequired].filter(el => el.type !== 'radio');
+  const nonRadioFilled = nonRadio.filter(el => el.value).length;
+
+  const total = radioTotal + nonRadio.length;
+  const done = radioFilled + nonRadioFilled;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '% complete';
+}
+
+document.getElementById('evalForm').addEventListener('input', updateProgress);
+document.getElementById('evalForm').addEventListener('change', updateProgress);
+
+// ── Toast ──────────────────────────────────────
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast visible' + (isError ? ' error' : '');
+  setTimeout(() => toast.className = 'toast', 3500);
+}
+
+// ── Submit ─────────────────────────────────────
+document.getElementById('evalForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const btn = document.getElementById('submitBtn');
+
+  // Validate required fields
+  let firstInvalid = null;
+  form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+
+  // Check selects and inputs
+  form.querySelectorAll('select[required], input[type="text"][required]').forEach(el => {
+    if (!el.value) {
+      el.closest('.field-group').classList.add('invalid');
+      if (!firstInvalid) firstInvalid = el;
+    }
+  });
+
+  // Check radio groups
+  const radioGroups = new Set();
+  form.querySelectorAll('input[type="radio"][required]').forEach(el => {
+    if (!radioGroups.has(el.name)) {
+      radioGroups.add(el.name);
+      if (!form.querySelector(`input[name="${el.name}"]:checked`)) {
+        const grid = el.closest('.likert-grid') || el.closest('.field-group');
+        if (grid) grid.classList.add('invalid');
+        if (!firstInvalid) firstInvalid = el;
+      }
+    }
+  });
+
+  if (firstInvalid) {
+    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('Please complete all required fields.', true);
+    return;
+  }
+
+  // Collect data
+  const formData = new FormData(form);
+  const data = {};
+  formData.forEach((value, key) => { data[key] = value; });
+  data.timestamp = new Date().toISOString();
+
+  // Submit
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  try {
+    if (GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      // Demo mode — just show success
+      console.log('Form data (demo mode):', data);
+      await new Promise(r => setTimeout(r, 800));
+    } else {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+    }
+
+    document.getElementById('successOverlay').classList.add('visible');
+  } catch (err) {
+    showToast('Something went wrong. Please try again.', true);
+    btn.disabled = false;
+    btn.textContent = 'Submit Evaluation';
+  }
+});
+</script>
+</body>
+</html>
