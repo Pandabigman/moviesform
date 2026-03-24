@@ -270,33 +270,33 @@
     background: white;
   }
 
+  .cell-label { display: none; }
+
   /* ── Mobile likert ────────────────────────── */
   @media (max-width: 640px) {
     .likert-header { display: none; }
     .likert-row {
-      display: block;
+      display: flex;
+      flex-wrap: wrap;
       padding: 1rem 1.2rem;
     }
-    .likert-row .statement { padding: 0 0 0.6rem; }
-    .likert-mobile-options {
-      display: flex;
-      gap: 0.3rem;
-      justify-content: space-between;
+    .likert-row .statement {
+      width: 100%;
+      padding: 0 0 0.7rem;
     }
-    .likert-mobile-option {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
+    .likert-cell {
       flex: 1;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.4rem 0.1rem;
     }
-    .likert-mobile-option span {
+    .cell-label {
+      display: block;
       font-size: 0.6rem;
       color: var(--muted);
       text-align: center;
       line-height: 1.2;
     }
-    .likert-cell { padding: 0; }
   }
 
   /* ── Overall rating ───────────────────────── */
@@ -682,9 +682,7 @@ const uxItems = [
 // ── Build likert grids ─────────────────────────
 function buildLikertGrid(containerId, items, prefix) {
   const container = document.getElementById(containerId);
-  const isMobile = window.innerWidth <= 640;
 
-  // Header (desktop only)
   let html = `<div class="likert-header">
     <span>Statement</span>
     ${likertLabels.map(l => `<span>${l}</span>`).join('')}
@@ -694,16 +692,12 @@ function buildLikertGrid(containerId, items, prefix) {
     const name = `${prefix}_${i + 1}`;
     html += `<div class="likert-row">
       <div class="statement"><strong>${i + 1}.</strong> ${item}</div>
-      <div class="likert-mobile-options">
-        ${likertLabels.map((label, j) => `
-          <div class="likert-mobile-option">
-            <div class="likert-cell">
-              <input type="radio" name="${name}" value="${j + 1}" required>
-            </div>
-            <span>${label}</span>
-          </div>
-        `).join('')}
-      </div>
+      ${likertLabels.map((label, j) => `
+        <div class="likert-cell">
+          <input type="radio" name="${name}" value="${j + 1}" required>
+          <span class="cell-label">${label}</span>
+        </div>
+      `).join('')}
     </div>`;
   });
 
